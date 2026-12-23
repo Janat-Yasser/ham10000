@@ -167,7 +167,7 @@ def evaluate(split, workers, run_name=""):
     np.savez_compressed(RESULTS / f"{run}_predictions.npz", test_logits=test_logits, test_y=test_y,
                         test_images=np.array(test.image), val_logits=val_logits, val_y=val_y, temperature=T)
     out = {
-        "split": split, "run": run, "seed": ckpt["config"]["seed"], "best_epoch": ckpt["epoch"], "temperature": T,
+        "split": split, "run": run, "seed": ckpt["config"]["seed"], "epochs": ckpt["config"]["epochs"], "best_epoch": ckpt["epoch"], "temperature": T,
         "melanoma_threshold": mel_threshold, "target_specificity_on_val": TARGET_SPECIFICITY,
         "validation": val_m, "test": test_m, "test_95ci": ci,
         "test_ece_before": ece(test_p_raw, test_y), "test_ece_after": ece(test_p, test_y),
@@ -210,9 +210,11 @@ def compare():
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
-    p.add_argument("--split", choices=["lesion", "image"])
+    p.add_argument("--split", help="a file in splits/ without .csv: lesion, image, lesion_d0, image_d0, ...")
     p.add_argument("--compare", action="store_true")
     p.add_argument("--workers", type=int, default=4)
     p.add_argument("--run-name", default="", help="which runs/<run-name>/ to evaluate (default: the split name)")
     a = p.parse_args()
+    if not a.compare and not a.split:
+        p.error("give --split or --compare")
     compare() if a.compare else evaluate(a.split, a.workers, a.run_name)

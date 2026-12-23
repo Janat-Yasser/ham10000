@@ -28,6 +28,11 @@ CLASS_NAMES = {
 }
 MEL = CLASSES.index("MEL")
 
+# The five independent split draws (the number is the split's random seed).
+# Every one is trained with the same training seed, so only the split varies.
+DRAWS = [0, 1, 2, 3, 4]
+DRAWS_TRAIN_SEED = 42
+
 
 def seed_everything(seed: int) -> None:
     random.seed(seed)

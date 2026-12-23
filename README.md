@@ -179,15 +179,16 @@ This model is served as an API, with monitoring, in
 | Step | Script | What it does |
 |---|---|---|
 | 1 | `step1_download.py`, `step1_explore.py` | Download ISIC 2018 Task 3, count images per lesion and class, draw the gallery |
-| 2 | `step2_splits.py` | Lesion split (`StratifiedGroupKFold` on lesion id) and the leaky image split, same sizes, `random_state=42`; reports how many validation images leak |
+| 2 | `step2_splits.py` | Lesion split (`StratifiedGroupKFold` on lesion id) and the leaky image split, same sizes, `random_state=42`; reports how many validation images leak. `--draws` makes five more pairs |
 | 3 | `step3_train.py` | EfficientNet-B0, class-weighted cross-entropy, AdamW, one warm-up epoch then cosine decay, mixed precision; keeps the epoch with the best validation balanced accuracy |
 | 4 | `step4_evaluate.py` | Temperature and melanoma threshold fitted on validation, then applied once to test; bootstrap 95% CIs, confusion matrix, reliability diagram |
 | 5 | `step5_seeds.py` | Mean ± std over seeds, the per-seed gaps, and a paired bootstrap on seed-averaged test predictions |
+| 6 | `step6_draws.py` | The validation − test gap over five independent draws of each split. **Not run yet**: the splits are here, the ten training runs are pending |
 
 ```bash
 pip install -r requirements.txt
 python step1_download.py && python step1_explore.py
-python step2_splits.py
+# splits/ already holds the splits; no need to run step 2
 python step3_train.py --split lesion --seed 42 --run-name lesion
 python step4_evaluate.py --split lesion --run-name lesion
 # ...the same for --split image and seeds 1 and 2, then:
@@ -197,11 +198,19 @@ python step5_seeds.py
 Each run took about 28 minutes on a Colab T4. The notebooks in [`notebooks/`](notebooks/) are the exact
 Colab runs: `1_train_seed42_colab.ipynb` (seed 42; it holds the first version of steps 3 and 4, before the
 `--run-name` option was added) and `2_more_seeds_colab.ipynb` (seeds 1 and 2, and the summary).
-`splits/` holds both splits, so they can be reused without re-running step 2.
+`3_split_draws_colab.ipynb` trains the ten runs that step 6 needs.
+
+`splits/` holds every split, and those files are the reference. The original pair was drawn with a scikit-learn
+older than 1.8, whose `StratifiedGroupKFold` lost its stratification when shuffling
+([fixed in 1.8](https://github.com/scikit-learn/scikit-learn/pull/32540)). So the original lesion split keeps every
+lesion whole, but its validation set matches the class mix only loosely: 31 AKIEC and 187 melanoma photos, against 48
+and 164 in the image split. The five new pairs were drawn after the fix. `python -m pytest tests` checks all of them.
 
 ## Limits
 
 - One architecture and one recipe. Three seeds measure seed noise, not how other models behave.
+- Each split above was drawn once. The seeds vary the training, not the split, so part of the gap could be the luck of
+  the draw. Step 6 is there to measure that.
 - HAM10000 is mostly light skin. Nothing here says how the model does on darker skin.
 - Dermatoscopic images only; a phone photo of skin is out of distribution.
 - **Not a medical device.** Research and portfolio work only.
