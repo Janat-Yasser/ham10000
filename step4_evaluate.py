@@ -1,4 +1,4 @@
-# Copyright (c) 2026 Janat Yasser. All rights reserved.
+# Copyright (c) 2026 Janat Yasser. MIT License, see LICENSE.
 """
 Step 4: evaluate a trained model on the official ISIC 2018 test set
 (1,512 images it has never seen, from a different collection period).

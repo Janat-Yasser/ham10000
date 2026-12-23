@@ -1,4 +1,4 @@
-# Copyright (c) 2026 Janat Yasser. All rights reserved.
+# Copyright (c) 2026 Janat Yasser. MIT License, see LICENSE.
 """Tiny helper for the animated README figures: SVG with CSS animation and subset, embedded fonts.
 
 GitHub shows README images without JavaScript, so motion is CSS only; under "reduce motion"

@@ -1,4 +1,4 @@
-# Copyright (c) 2026 Janat Yasser. All rights reserved.
+# Copyright (c) 2026 Janat Yasser. MIT License, see LICENSE.
 """Where the leak sits: per diagnosis, how many validation images of the image split have a
 sibling photo in training, and how well the leaky models recognise those images compared
 with the validation images that have no sibling there. Uses only saved predictions.

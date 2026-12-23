@@ -1,4 +1,4 @@
-# Copyright (c) 2026 Janat Yasser. All rights reserved.
+# Copyright (c) 2026 Janat Yasser. MIT License, see LICENSE.
 """Draws the animated banner at the top of the README (light and dark).
 
     python assets/make_banner.py   ->  assets/banner-light.svg, assets/banner-dark.svg

@@ -215,4 +215,7 @@ ISIC 2018 Challenge Task 3 / HAM10000, CC BY-NC 4.0. The images in `figures/gall
 - Codella, N. et al. *Skin Lesion Analysis Toward Melanoma Detection 2018: A Challenge Hosted by the
   International Skin Imaging Collaboration (ISIC).* arXiv:1902.03368 (2019).
 
-© 2026 Janat Yasser. All rights reserved. See [LICENSE](LICENSE).
+## Licence
+
+The code is under the [MIT License](LICENSE), © 2026 Janat Yasser. It does not cover the ISIC images, including those
+in `figures/gallery.png`, which stay CC BY-NC 4.0, or the fonts in `assets/fonts/`, which are under the SIL Open Font License.

@@ -1,4 +1,4 @@
-# Copyright (c) 2026 Janat Yasser. All rights reserved.
+# Copyright (c) 2026 Janat Yasser. MIT License, see LICENSE.
 """
 Step 1a: download the ISIC 2018 Task 3 data (HAM10000) from the official ISIC
 bucket listed at https://challenge.isic-archive.com/data, then unzip it.
