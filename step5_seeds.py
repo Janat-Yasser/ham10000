@@ -1,4 +1,4 @@
-# Copyright (c) 2026 Janat Yasser. All rights reserved.
+# Copyright (c) 2026 Janat Yasser. MIT License, see LICENSE.
 """
 Step 5: combine the runs of both splits over several seeds.
 

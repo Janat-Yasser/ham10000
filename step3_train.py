@@ -1,4 +1,4 @@
-# Copyright (c) 2026 Janat Yasser. All rights reserved.
+# Copyright (c) 2026 Janat Yasser. MIT License, see LICENSE.
 """
 Step 3: fine-tune an ImageNet-pretrained EfficientNet-B0 on one split.
 
@@ -93,7 +93,7 @@ def balanced_accuracy(logits, y):
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("--split", choices=["lesion", "image"], required=True)
+    p.add_argument("--split", required=True, help="a file in splits/ without .csv: lesion, image, lesion_d0, image_d0, ...")
     p.add_argument("--epochs", type=int, default=20)
     p.add_argument("--batch-size", type=int, default=32)
     p.add_argument("--lr", type=float, default=4e-4)
@@ -104,6 +104,8 @@ def main():
     p.add_argument("--limit", type=int, default=0, help="use only N training images (tests only)")
     p.add_argument("--run-name", default="", help="output folder under runs/ (default: the split name)")
     args = p.parse_args()
+    if not (SPLITS / f"{args.split}.csv").exists():
+        p.error(f"no splits/{args.split}.csv")
 
     seed_everything(args.seed)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")

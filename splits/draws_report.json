@@ -1,0 +1,152 @@
+{
+  "lesion_d0": {
+    "train_images": 8584,
+    "val_images": 1431,
+    "val_images_whose_lesion_is_also_in_train": 0,
+    "share_leaked": 0.0,
+    "val_class_counts": [
+      159,
+      958,
+      74,
+      47,
+      157,
+      16,
+      20
+    ]
+  },
+  "image_d0": {
+    "train_images": 8584,
+    "val_images": 1431,
+    "val_images_whose_lesion_is_also_in_train": 580,
+    "share_leaked": 0.4053,
+    "val_class_counts": [
+      159,
+      958,
+      74,
+      47,
+      157,
+      16,
+      20
+    ]
+  },
+  "lesion_d1": {
+    "train_images": 8585,
+    "val_images": 1430,
+    "val_images_whose_lesion_is_also_in_train": 0,
+    "share_leaked": 0.0,
+    "val_class_counts": [
+      159,
+      958,
+      73,
+      47,
+      157,
+      16,
+      20
+    ]
+  },
+  "image_d1": {
+    "train_images": 8585,
+    "val_images": 1430,
+    "val_images_whose_lesion_is_also_in_train": 569,
+    "share_leaked": 0.3979,
+    "val_class_counts": [
+      159,
+      957,
+      73,
+      47,
+      157,
+      17,
+      20
+    ]
+  },
+  "lesion_d2": {
+    "train_images": 8584,
+    "val_images": 1431,
+    "val_images_whose_lesion_is_also_in_train": 0,
+    "share_leaked": 0.0,
+    "val_class_counts": [
+      159,
+      958,
+      73,
+      47,
+      157,
+      17,
+      20
+    ]
+  },
+  "image_d2": {
+    "train_images": 8584,
+    "val_images": 1431,
+    "val_images_whose_lesion_is_also_in_train": 598,
+    "share_leaked": 0.4179,
+    "val_class_counts": [
+      159,
+      958,
+      74,
+      47,
+      157,
+      16,
+      20
+    ]
+  },
+  "lesion_d3": {
+    "train_images": 8585,
+    "val_images": 1430,
+    "val_images_whose_lesion_is_also_in_train": 0,
+    "share_leaked": 0.0,
+    "val_class_counts": [
+      159,
+      957,
+      73,
+      47,
+      157,
+      17,
+      20
+    ]
+  },
+  "image_d3": {
+    "train_images": 8585,
+    "val_images": 1430,
+    "val_images_whose_lesion_is_also_in_train": 595,
+    "share_leaked": 0.4161,
+    "val_class_counts": [
+      159,
+      957,
+      73,
+      47,
+      157,
+      17,
+      20
+    ]
+  },
+  "lesion_d4": {
+    "train_images": 8584,
+    "val_images": 1431,
+    "val_images_whose_lesion_is_also_in_train": 0,
+    "share_leaked": 0.0,
+    "val_class_counts": [
+      159,
+      958,
+      73,
+      47,
+      157,
+      17,
+      20
+    ]
+  },
+  "image_d4": {
+    "train_images": 8584,
+    "val_images": 1431,
+    "val_images_whose_lesion_is_also_in_train": 605,
+    "share_leaked": 0.4228,
+    "val_class_counts": [
+      159,
+      958,
+      74,
+      47,
+      157,
+      16,
+      20
+    ]
+  }
+}

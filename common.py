@@ -1,4 +1,4 @@
-# Copyright (c) 2026 Janat Yasser. All rights reserved.
+# Copyright (c) 2026 Janat Yasser. MIT License, see LICENSE.
 """Shared paths, class names and small helpers for every step."""
 import json
 import random
@@ -27,6 +27,11 @@ CLASS_NAMES = {
     "VASC": "Vascular lesion",
 }
 MEL = CLASSES.index("MEL")
+
+# The five independent split draws (the number is the split's random seed).
+# Every one is trained with the same training seed, so only the split varies.
+DRAWS = [0, 1, 2, 3, 4]
+DRAWS_TRAIN_SEED = 42
 
 
 def seed_everything(seed: int) -> None:
