@@ -115,6 +115,15 @@ leaky models are less well calibrated on test. The melanoma threshold doesn't sh
 specificity, it delivers about 87% on test with either split. The leaky models also came out slightly ahead on test
 melanoma AUC and sensitivity.
 
+**The extra points sit on the leaked photos.** Inside the five leaky validation sets, photos with a sibling in training
+score 0.877 and photos without one score 0.781. Moles photographed more than once aren't simply easier: the honest
+models, which never trained on a sibling, score 0.749 on photos of those moles and 0.781 on the rest.
+
+**The leak also changes which model gets kept.** Training keeps the round with the best validation score. The honest
+runs kept rounds 9, 9, 13, 3 and 15 of 20; the leaky runs kept 16, 20, 14, 19 and 19.
+
+[`draws_checks.py`](draws_checks.py) reproduces these two checks from the saved predictions.
+
 Every draw, with its range, is in [`draws_summary.md`](results/draws_summary.md), and bootstrap confidence intervals
 for each run are in `results/<run>_metrics.json`.
 
@@ -223,7 +232,7 @@ python step4_evaluate.py --split lesion --run-name lesion
 python step5_seeds.py
 # the five draws: the same two steps for --split lesion_d0 ... lesion_d4 and image_d0 ... image_d4,
 # all with --seed 42 and the split's name as --run-name, then:
-python step6_draws.py
+python step6_draws.py && python draws_checks.py
 ```
 
 Each run took about 28 minutes on a Colab T4, and about 14 for the ten runs of step 6. The notebooks in [`notebooks/`](notebooks/) are the exact
@@ -244,6 +253,11 @@ and 164 in the image split. The five new pairs were drawn after the fix. `python
 - All ten draws come from the same 10,015 photos and are scored on the same 1,512 test photos. So the interval on the
   6.9 points covers the luck of the split and training noise, not a new dataset or test set.
 - All ten runs share one training seed, so the spread between draws mixes the two and can't say how much is which.
+- The vascular class has only 20 validation photos but counts for a seventh of balanced accuracy, and most of the honest
+  gap comes from it. Without it the gaps are 1.5 and 10.4 points, and the difference grows from 6.9 to 8.9. That check
+  was made after seeing the results, so the headline keeps all 7 classes.
+- Both splits train on the same number of photos, but the image split spreads them over more distinct lesions (about
+  6,660 against 6,403). That may help the leaky models a little on test, and hide some harm from the leak.
 - HAM10000 is mostly light skin. Nothing here says how the model does on darker skin.
 - Dermatoscopic images only; a phone photo of skin is out of distribution.
 - **Not a medical device.** Research and portfolio work only.
