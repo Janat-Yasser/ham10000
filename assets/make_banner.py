@@ -3,7 +3,7 @@
 
     python assets/make_banner.py   ->  assets/banner-light.svg, assets/banner-dark.svg
 
-The numbers are the three-seed means in results/seeds_summary.md.
+The numbers are the five-draw means in results/draws_summary.md.
 """
 import json
 import sys
@@ -37,11 +37,11 @@ def mole(x, y, s, rot, t):
             f'</g>')
 
 
-def banner(t, seeds):
+def banner(t, draws):
     W, H = 880, 330
     f = Figure(W, H, t, "How much does a leaky split lie? Several photos of the same mole: split by image, some land in "
-               "validation and the model has seen that mole before. Validation 0.853, test 0.716. Split by lesion, all "
-               "photos of a mole stay on one side: validation 0.779, test 0.731. Means of three seeds.", FACES)
+               "validation and the model has seen that mole before. Validation 0.845, test 0.728. Split by lesion, all "
+               "photos of a mole stay on one side: validation 0.770, test 0.722. Means of five draws of each split.", FACES)
     f.add(f'<rect x="0.75" y="0.75" width="{W-1.5}" height="{H-1.5}" rx="14" fill="{t["bg"]}" stroke="{t["line"]}" stroke-width="1.5"/>')
     f.text(36, 52, "A STUDY ON HAM10000 SKIN-LESION PHOTOS", "In6", 10.5, "faint", spacing=1.6, cls="fade")
     f.text(36, 98, "How much does a", "Se", 34, "ink", cls="rise", style=d(0.1))
@@ -50,15 +50,15 @@ def banner(t, seeds):
                               "Split the photos at random and the model gets",
                               "quizzed on moles it has already studied."]):
         f.text(36, 180 + i * 21, line, "SeR", 15.5, "muted", cls="fade", style=d(0.45 + i * 0.08))
-    f.text(36, 296, f"EfficientNet-B0 · official ISIC 2018 test set · mean of {seeds} seeds", "In", 11.5, "faint",
+    f.text(36, 296, f"EfficientNet-B0 · official ISIC 2018 test set · mean of {draws} draws", "In", 11.5, "faint",
            cls="fade", style=d(0.8))
 
     # Right side: two rows, the same three photos sorted into TRAIN / VALIDATION boxes.
     f.css.append(".fly{animation:fly 1.1s cubic-bezier(.3,.8,.25,1) both}"
                  "@keyframes fly{from{opacity:0;transform:translate(var(--dx),0)}40%{opacity:1}to{opacity:1;transform:none}}")
     X0 = 438
-    rows = [("Split by image", "leaky", [0, 0, 1], "0.853", "0.716", "the model has seen this mole", 70),
-            ("Split by lesion", "honest", [0, 0, 0], "0.779", "0.731", "every photo of a mole on one side", 196)]
+    rows = [("Split by image", "leaky", [0, 0, 1], "0.845", "0.728", "the model has seen this mole", 70),
+            ("Split by lesion", "honest", [0, 0, 0], "0.770", "0.722", "every photo of a mole on one side", 196)]
     for k, (name, col, side, v, te, note, y0) in enumerate(rows):
         c = t[col]
         base = 0.9 + k * 1.3
@@ -85,10 +85,9 @@ def banner(t, seeds):
 
 
 def main():
-    seeds = len(json.loads((HERE.parent / "results" / "seeds_summary.json").read_text())
-                ["table"]["Validation balanced accuracy"]["lesion"]["per_seed"])
+    draws = len(json.loads((HERE.parent / "results" / "draws_summary.json").read_text())["draws"]["lesion"])
     for name, t in THEMES.items():
-        (HERE / f"banner-{name}.svg").write_text(banner(t, seeds).render(), encoding="utf-8")
+        (HERE / f"banner-{name}.svg").write_text(banner(t, draws).render(), encoding="utf-8")
     print("banner written")
 
 

@@ -1,9 +1,9 @@
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg"><img src="assets/banner-light.svg" width="100%" alt="How much does a leaky split lie? Several photos of the same mole: split by image, some land in validation and the model has seen that mole before. Validation 0.853, test 0.716. Split by lesion: validation 0.779, test 0.731. Means of three seeds."></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg"><img src="assets/banner-light.svg" width="100%" alt="How much does a leaky split lie? Several photos of the same mole: split by image, some land in validation and the model has seen that mole before. Validation 0.845, test 0.728. Split by lesion: validation 0.770, test 0.722. Means of five draws of each split."></picture>
 
 # How much does a leaky split lie?
 
 > **In one sentence:** when photos of the same mole end up on both sides of a train/validation split, the
-> validation score overstates the real one by **13.7 points**, almost three times the 4.8 you get with an
+> validation score overstates the real one by **11.7 points**, more than twice the 4.8 you get with an
 > honest split, even though the model itself is no worse.
 
 <sub>Jump to: [Background](#background-in-five-minutes) · [Results](#results) · [The model in detail](#the-model-in-detail-lesion-split-seed-42) · [How it was done](#how-it-was-done) · [Limits](#limits)</sub>
@@ -77,29 +77,66 @@ changes.
 <br>
 
 Every choice made on validation (which model, which training round, which alarm threshold) is made on that
-number. If it's inflated, someone expects 85% and gets 72%, and a threshold tuned for "90% of healthy
-patients reassured" quietly reassures fewer. Leakage between training and evaluation data is a well-documented reason
+number. If it's inflated, someone expects 84% and gets 73%. Leakage between training and evaluation data is a well-documented reason
 medical-imaging results fail to hold up elsewhere, so measuring one exactly seemed worth doing.
 
 </details>
 
 ## Results
 
+![Validation − test gap, five draws of each split](figures/draws_gap.png)
+
+Each dot is one model, trained on its own fresh draw of the split: how far its validation score sits above its
+score on the official test set. The bars are the means.
+
+**The leaky split doesn't make a worse model. It makes a validation score that lies.** Validation
+overstates test balanced accuracy by **11.7 points** with the image split and by **4.8** with the lesion
+split, and every leaky run overstates by more than every honest run. The difference is **6.9 points** (95% CI 3.8
+to 9.9; exact permutation p = 0.008). On the test set the two kinds of model are indistinguishable (image − lesion
++0.006, 95% CI −0.014 to +0.026). So the leak doesn't hurt the model; it hides how good the model is, and anyone
+choosing on that validation set is choosing on a number that's about 7 points more optimistic than an honest one.
+
+EfficientNet-B0, ImageNet-pretrained, fine-tuned 20 epochs. Mean ± std over five independent draws of each split,
+one model per draw, training seed 42 throughout. Test = official ISIC 2018 Task 3 test set, 1,512 images.
+
+| | Split by lesion (honest) | Split by image (leaky) |
+|---|---|---|
+| Validation balanced accuracy | 0.770 ± 0.013 | 0.845 ± 0.023 |
+| **Test** balanced accuracy | 0.722 ± 0.015 | 0.728 ± 0.013 |
+| Validation − test gap | **0.048 ± 0.015** | **0.117 ± 0.024** |
+| Test macro AUC | 0.957 ± 0.003 | 0.958 ± 0.002 |
+| Test melanoma AUC | 0.906 ± 0.009 | 0.916 ± 0.004 |
+| Melanoma sensitivity at the validation-chosen 90%-specificity threshold | 0.738 ± 0.037 | 0.791 ± 0.016 |
+| …specificity it actually reached on test | 0.875 ± 0.016 | 0.866 ± 0.009 |
+| Test calibration error (ECE) after temperature scaling | 0.025 ± 0.011 | 0.040 ± 0.006 |
+
+The last row is the leak again, in a quieter form: even after temperature scaling on their own validation set, the
+leaky models are less well calibrated on test. The melanoma threshold doesn't show the same thing. Chosen for 90%
+specificity, it delivers about 87% on test with either split. The leaky models also came out slightly ahead on test
+melanoma AUC and sensitivity.
+
+**The extra points sit on the leaked photos.** Inside the five leaky validation sets, photos with a sibling in training
+score 0.877 and photos without one score 0.781. Moles photographed more than once aren't simply easier: the honest
+models, which never trained on a sibling, score 0.749 on photos of those moles and 0.781 on the rest.
+
+**The leak also changes which model gets kept.** Training keeps the round with the best validation score. The honest
+runs kept rounds 9, 9, 13, 3 and 15 of 20; the leaky runs kept 16, 20, 14, 19 and 19.
+
+[`draws_checks.py`](draws_checks.py) reproduces these two checks from the saved predictions.
+
+Every draw, with its range, is in [`draws_summary.md`](results/draws_summary.md), and bootstrap confidence intervals
+for each run are in `results/<run>_metrics.json`.
+
+### The first experiment: one draw, three seeds
+
+Before the five draws, each split was drawn once and trained with seeds 42, 1 and 2. That varies the training but not
+the split, so its numbers rest on a single draw of each.
+
 ![Validation vs test, three seeds per split](figures/seeds_gap.png)
 
 Each line is one training run, from its validation score to its score on the official test set.
 
-**The leaky split doesn't make a worse model. It makes a validation score that lies.** Validation
-overstates test balanced accuracy by **13.7 points** with the image split and by **4.8** with the lesion
-split, and every leaky run overstates by more than every honest run. On the test set the two kinds of model
-are indistinguishable (seed-averaged difference, 95% CI −0.027 to +0.033). So the leak doesn't hurt the
-model; it hides how good the model is, and anyone choosing on that validation set is choosing on a number
-that's about 9 points too optimistic.
-
-EfficientNet-B0, ImageNet-pretrained, fine-tuned 20 epochs. Mean ± std over seeds 42, 1 and 2.
-Test = official ISIC 2018 Task 3 test set, 1,512 images.
-
-| | Split by lesion (honest) | Split by image (leaky) |
+| Mean ± std over seeds 42, 1 and 2 | Split by lesion (honest) | Split by image (leaky) |
 |---|---|---|
 | Validation balanced accuracy | 0.779 ± 0.010 | 0.853 ± 0.005 |
 | **Test** balanced accuracy | 0.731 ± 0.013 | 0.716 ± 0.018 |
@@ -110,12 +147,12 @@ Test = official ISIC 2018 Task 3 test set, 1,512 images.
 | …specificity it actually reached on test | 0.891 ± 0.004 | 0.863 ± 0.018 |
 | Test calibration error (ECE) after temperature scaling | 0.022 ± 0.008 | 0.038 ± 0.001 |
 
-The last two rows are the leak again, in a quieter form. A threshold chosen on the leaky validation set for
-90% specificity delivers 86% on test, and the temperature fitted there calibrates worse. Anything tuned on
-leaked data carries the leak with it.
+The pattern is the same: every leaky run overstates by more than every honest run, and on the test set there is no
+clear difference (seed-averaged, lesion − image, 95% CI −0.027 to +0.033). The leaky gap was larger here, 13.7 points,
+which is inside the range of the five draws (9.0 to 14.6). The lower specificity of the leaky threshold, 86% against
+89%, mostly went away once the split was redrawn.
 
-Per-seed numbers, with bootstrap confidence intervals, are in [`results/`](results/):
-[`seeds_summary.md`](results/seeds_summary.md), and `<run>_metrics.json` for each run.
+Per-seed numbers are in [`seeds_summary.md`](results/seeds_summary.md).
 
 ## The leak, measured
 
@@ -123,8 +160,8 @@ Per-seed numbers, with bootstrap confidence intervals, are in [`results/`](resul
 |---|---|
 | Training images | 10,015, of 7,470 lesions |
 | Images whose lesion has another photo in the set | 4,501 (45%), up to 6 photos of one lesion |
-| Validation images with a sibling photo in training, **image split** | 601 of 1,476 (40.7%) |
-| Same, **lesion split** | 0 |
+| Validation images with a sibling photo in training, **image split** | 601 of 1,476 (40.7%); 39.8% to 42.3% in the five draws |
+| Same, **lesion split** | 0, in every draw |
 | Official test images | 1,512 |
 
 Two thirds of the images are benign nevi, so plain accuracy would flatter any model. Everything here is
@@ -183,7 +220,7 @@ This model is served as an API, with monitoring, in
 | 3 | `step3_train.py` | EfficientNet-B0, class-weighted cross-entropy, AdamW, one warm-up epoch then cosine decay, mixed precision; keeps the epoch with the best validation balanced accuracy |
 | 4 | `step4_evaluate.py` | Temperature and melanoma threshold fitted on validation, then applied once to test; bootstrap 95% CIs, confusion matrix, reliability diagram |
 | 5 | `step5_seeds.py` | Mean ± std over seeds, the per-seed gaps, and a paired bootstrap on seed-averaged test predictions |
-| 6 | `step6_draws.py` | The validation − test gap over five independent draws of each split. **Not run yet**: the splits are here, the ten training runs are pending |
+| 6 | `step6_draws.py` | The validation − test gap over five independent draws of each split, with a 95% interval on the difference and an exact permutation test |
 
 ```bash
 pip install -r requirements.txt
@@ -193,12 +230,15 @@ python step3_train.py --split lesion --seed 42 --run-name lesion
 python step4_evaluate.py --split lesion --run-name lesion
 # ...the same for --split image and seeds 1 and 2, then:
 python step5_seeds.py
+# the five draws: the same two steps for --split lesion_d0 ... lesion_d4 and image_d0 ... image_d4,
+# all with --seed 42 and the split's name as --run-name, then:
+python step6_draws.py && python draws_checks.py
 ```
 
-Each run took about 28 minutes on a Colab T4. The notebooks in [`notebooks/`](notebooks/) are the exact
+Each run took about 28 minutes on a Colab T4, and about 14 for the ten runs of step 6. The notebooks in [`notebooks/`](notebooks/) are the exact
 Colab runs: `1_train_seed42_colab.ipynb` (seed 42; it holds the first version of steps 3 and 4, before the
 `--run-name` option was added) and `2_more_seeds_colab.ipynb` (seeds 1 and 2, and the summary).
-`3_split_draws_colab.ipynb` trains the ten runs that step 6 needs.
+`3_split_draws_colab.ipynb` trained the ten runs of step 6, and is saved with its output.
 
 `splits/` holds every split, and those files are the reference. The original pair was drawn with a scikit-learn
 older than 1.8, whose `StratifiedGroupKFold` lost its stratification when shuffling
@@ -208,9 +248,16 @@ and 164 in the image split. The five new pairs were drawn after the fix. `python
 
 ## Limits
 
-- One architecture and one recipe. Three seeds measure seed noise, not how other models behave.
-- Each split above was drawn once. The seeds vary the training, not the split, so part of the gap could be the luck of
-  the draw. Step 6 is there to measure that.
+- One architecture and one recipe. Three seeds measure seed noise and five draws measure the luck of the split, not how
+  other models behave.
+- All ten draws come from the same 10,015 photos and are scored on the same 1,512 test photos. So the interval on the
+  6.9 points covers the luck of the split and training noise, not a new dataset or test set.
+- All ten runs share one training seed, so the spread between draws mixes the two and can't say how much is which.
+- The vascular class has only 20 validation photos but counts for a seventh of balanced accuracy, and most of the honest
+  gap comes from it. Without it the gaps are 1.5 and 10.4 points, and the difference grows from 6.9 to 8.9. That check
+  was made after seeing the results, so the headline keeps all 7 classes.
+- Both splits train on the same number of photos, but the image split spreads them over more distinct lesions (about
+  6,660 against 6,403). That may help the leaky models a little on test, and hide some harm from the leak.
 - HAM10000 is mostly light skin. Nothing here says how the model does on darker skin.
 - Dermatoscopic images only; a phone photo of skin is out of distribution.
 - **Not a medical device.** Research and portfolio work only.

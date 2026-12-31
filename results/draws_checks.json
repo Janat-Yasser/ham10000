@@ -1,0 +1,179 @@
+{
+  "note": "in_group: image split = photos with a sibling in training; lesion split = photos of a lesion with more than one photo (none of them in training)",
+  "runs": {
+    "lesion": [
+      {
+        "draw": 0,
+        "best_epoch": 9,
+        "train_images": 8584,
+        "train_lesions": 6403,
+        "val_vascular_images": 20,
+        "leaked_images": 0,
+        "in_group": 0.7692034698843635,
+        "not_in_group": 0.7518969728282566,
+        "gap": 0.0452329743733803,
+        "gap_without_vascular": 0.021819422483229396
+      },
+      {
+        "draw": 1,
+        "best_epoch": 9,
+        "train_images": 8585,
+        "train_lesions": 6404,
+        "val_vascular_images": 20,
+        "leaked_images": 0,
+        "in_group": 0.7338157634997918,
+        "not_in_group": 0.7828952793238508,
+        "gap": 0.039249760307450456,
+        "gap_without_vascular": 0.007696148930120772
+      },
+      {
+        "draw": 2,
+        "best_epoch": 13,
+        "train_images": 8584,
+        "train_lesions": 6403,
+        "val_vascular_images": 20,
+        "leaked_images": 0,
+        "in_group": 0.7728340282886844,
+        "not_in_group": 0.7737889095031951,
+        "gap": 0.04087769732769538,
+        "gap_without_vascular": 7.159926326366639e-05
+      },
+      {
+        "draw": 3,
+        "best_epoch": 3,
+        "train_images": 8585,
+        "train_lesions": 6404,
+        "val_vascular_images": 20,
+        "leaked_images": 0,
+        "in_group": 0.7579735531782837,
+        "not_in_group": 0.7835683517711167,
+        "gap": 0.07487456040168676,
+        "gap_without_vascular": 0.04211555856387265
+      },
+      {
+        "draw": 4,
+        "best_epoch": 15,
+        "train_images": 8584,
+        "train_lesions": 6403,
+        "val_vascular_images": 20,
+        "leaked_images": 0,
+        "in_group": 0.7103936804806433,
+        "not_in_group": 0.813383356512177,
+        "gap": 0.0403917420892291,
+        "gap_without_vascular": 0.0042665562469577645
+      }
+    ],
+    "image": [
+      {
+        "draw": 0,
+        "best_epoch": 16,
+        "train_images": 8584,
+        "train_lesions": 6660,
+        "val_vascular_images": 20,
+        "leaked_images": 580,
+        "in_group": 0.895005734420471,
+        "not_in_group": 0.6913991162287869,
+        "gap": 0.09431694594978605,
+        "gap_without_vascular": 0.09336977027475041
+      },
+      {
+        "draw": 1,
+        "best_epoch": 20,
+        "train_images": 8585,
+        "train_lesions": 6650,
+        "val_vascular_images": 20,
+        "leaked_images": 569,
+        "in_group": 0.8983806062511436,
+        "not_in_group": 0.771724817275827,
+        "gap": 0.14643293945158517,
+        "gap_without_vascular": 0.12202890555065889
+      },
+      {
+        "draw": 2,
+        "best_epoch": 14,
+        "train_images": 8584,
+        "train_lesions": 6662,
+        "val_vascular_images": 20,
+        "leaked_images": 598,
+        "in_group": 0.8948385996572853,
+        "not_in_group": 0.8371371192684701,
+        "gap": 0.12384603590492929,
+        "gap_without_vascular": 0.11472513712717942
+      },
+      {
+        "draw": 3,
+        "best_epoch": 19,
+        "train_images": 8585,
+        "train_lesions": 6659,
+        "val_vascular_images": 20,
+        "leaked_images": 595,
+        "in_group": 0.8162976649408388,
+        "not_in_group": 0.7885891666198599,
+        "gap": 0.08972572540804875,
+        "gap_without_vascular": 0.07134667964272355
+      },
+      {
+        "draw": 4,
+        "best_epoch": 19,
+        "train_images": 8584,
+        "train_lesions": 6671,
+        "val_vascular_images": 20,
+        "leaked_images": 605,
+        "in_group": 0.8800042760174736,
+        "not_in_group": 0.8174668501199113,
+        "gap": 0.12941604712171387,
+        "gap_without_vascular": 0.11765205497533283
+      }
+    ]
+  },
+  "mean": {
+    "lesion": {
+      "best_epoch": 9.8,
+      "train_images": 8584.4,
+      "train_lesions": 6403.4,
+      "val_vascular_images": 20.0,
+      "leaked_images": 0.0,
+      "in_group": 0.7488440990663533,
+      "not_in_group": 0.7811065739877193,
+      "gap": 0.048125346899888406,
+      "gap_without_vascular": 0.01519385709748885
+    },
+    "image": {
+      "best_epoch": 17.6,
+      "train_images": 8584.4,
+      "train_lesions": 6660.4,
+      "val_vascular_images": 20.0,
+      "leaked_images": 589.4,
+      "in_group": 0.8769053762574425,
+      "not_in_group": 0.781263413902571,
+      "gap": 0.11674753876721262,
+      "gap_without_vascular": 0.10382450951412903
+    }
+  },
+  "image_minus_lesion": {
+    "gap": {
+      "difference": 0.06862219186732421,
+      "ci95": [
+        0.038272982568143904,
+        0.09897140116650452
+      ],
+      "permutation_p": 0.007936507936507936
+    },
+    "gap_without_vascular": {
+      "difference": 0.08863065241664017,
+      "ci95": [
+        0.0602668279947632,
+        0.11699447683851714
+      ],
+      "permutation_p": 0.007936507936507936
+    },
+    "best_epoch": {
+      "difference": 7.800000000000001,
+      "ci95": [
+        2.102716050238988,
+        13.497283949761012
+      ],
+      "permutation_p": 0.015873015873015872
+    }
+  }
+}

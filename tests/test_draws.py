@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Janat Yasser. MIT License, see LICENSE.
-"""Checks on the split files and on step 6's arithmetic. No images or GPU needed.
+"""Checks on the split files, step 6's arithmetic and the saved draw checks. No images or GPU needed.
 
     python -m pytest tests
 """
@@ -13,8 +13,9 @@ import pandas as pd
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import draws_checks  # noqa: E402
 import step6_draws as s6  # noqa: E402
-from common import DRAWS, SPLITS  # noqa: E402
+from common import DRAWS, RESULTS, SPLITS  # noqa: E402
 
 PAIRS = [("lesion", "image")] + [(f"lesion_d{d}", f"image_d{d}") for d in DRAWS]
 
@@ -74,3 +75,10 @@ def test_load_refuses_missing_and_mismatched_runs(tmp_path):
     f.write_text(f.read_text().replace('"seed": 42', '"seed": 1'))
     with pytest.raises(AssertionError, match="seed"):
         s6.load(results=tmp_path)
+
+
+def test_draw_checks_match_saved_results():
+    saved = json.loads((RESULTS / "draws_checks.json").read_text())["runs"]
+    for kind in s6.KINDS:
+        for d in DRAWS:
+            assert draws_checks.one_run(kind, d) == pytest.approx(saved[kind][d])
